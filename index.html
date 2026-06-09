@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOTI 调性人格测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "PingFang SC", sans-serif;
+            background: #fafafa;
+            color: #1d1d1f;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        button {
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            font-size: 17px;
+            border-radius: 980px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #333; }
+
+        button.secondary {
+            background: #fff;
+            color: #000;
+            border: 1px solid #d2d2d7;
+        }
+
+        button.secondary:hover { background: #f5f5f7; }
+
+        .home-section {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .main-logo {
+            font-size: 80px;
+            font-weight: 700;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            color: #000;
+        }
+
+        .main-slogan {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .main-desc {
+            font-size: 21px;
+            color: #6e6e73;
+            margin-bottom: 48px;
+            line-height: 1.5;
+        }
+
+        .test-section { padding: 40px 0; }
+
+        .prog-bar {
+            width: 100%;
+            height: 3px;
+            background: #e5e5e5;
+            border-radius: 2px;
+            margin-bottom: 48px;
+        }
+
+        .prog-fill {
+            height: 100%;
+            background: #000;
+            width: 0;
+            transition: width 0.4s;
+        }
+
+        .question-meta {
+            font-size: 14px;
+            font-weight: 600;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            line-height: 1.3;
+        }
+
+        .choice {
+            background: #fff;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 20px 24px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .choice:hover {
+            border-color: #000;
+            transform: translateX(4px);
+        }
+
+        .choice.picked {
+            background: #000;
+            color: #fff;
+        }
+
+        .result-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .avatar-box {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 40px;
+            position: relative;
+        }
+
+        .avatar { width: 100%; height: 100%; position: relative; }
+
+        .head {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #000;
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .face {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .eyes { display: flex; gap: 20px; margin-bottom: 10px; }
+        .eye { width: 9px; height: 9px; background: #000; border-radius: 50%; }
+
+        .mouth {
+            width: 22px;
+            height: 11px;
+            border: 2px solid #000;
+            border-top: none;
+            border-radius: 0 0 22px 22px;
+            margin: 0 auto;
+        }
+
+        .body {
+            width: 70px;
+            height: 80px;
+            border-radius: 35px 35px 45px 45px;
+            border: 3px solid #000;
+            position: absolute;
+            top: 115px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .hair {
+            position: absolute;
+            top: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 70px;
+            z-index: 3;
+        }
+
+        .style-mist .hair {
+            background: linear-gradient(180deg, #b8d4d9, rgba(184,212,217,0.5));
+            border-radius: 50px 50px 0 0;
+            filter: blur(1.5px);
+        }
+        .style-mist .body { background: linear-gradient(180deg, #d4e8ea, #e8f4f5); }
+
+        .style-breeze .hair {
+            background: linear-gradient(120deg, #9dd9d2, #c0e8e2);
+            border-radius: 50%;
+            clip-path: polygon(20% 0%, 80% 0%, 100% 30%, 90% 70%, 10% 70%, 0% 30%);
+        }
+        .style-breeze .body { background: linear-gradient(180deg, #d0f0ed, #e5f7f5); }
+
+        .style-frost .hair {
+            background: linear-gradient(180deg, #c5d9e8, #e3eef5);
+            clip-path: polygon(50% 0%, 30% 20%, 0% 30%, 20% 50%, 0% 70%, 30% 80%, 50% 100%, 70% 80%, 100% 70%, 80% 50%, 100% 30%, 70% 20%);
+        }
+        .style-frost .body { background: linear-gradient(180deg, #dce8f0, #f0f6fa); }
+
+        .style-muse .hair {
+            background: linear-gradient(135deg, #bdb5d5, #d5cfe5, #9a92b8);
+            border-radius: 50px 50px 40px 40px;
+        }
+        .style-muse .body { background: linear-gradient(180deg, #d8d3e8, #ebe8f3); }
+
+        .style-dusk .hair {
+            background: linear-gradient(180deg, #f6c89f, #f4a460, #e8956e, #d18b7c);
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+        .style-dusk .body { background: linear-gradient(180deg, #fce4d0, #fff0e5); }
+
+        .style-aura .hair {
+            background: linear-gradient(180deg, #f9e5c8, #fff5e6);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(249,229,200,0.8);
+        }
+        .style-aura .body {
+            background: linear-gradient(180deg, #fef4e8, #fffaf2);
+            box-shadow: 0 0 15px rgba(249,229,200,0.4);
+        }
+
+        .type-badge {
+            font-size: 48px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        .type-name {
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .type-desc {
+            font-size: 19px;
+            color: #6e6e73;
+            margin-bottom: 40px;
+        }
+
+        .info-box {
+            max-width: 680px;
+            margin: 0 auto 40px;
+            text-align: left;
+        }
+
+        .info-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .info-card h3 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .main-logo { font-size: 56px; }
+            .main-slogan { font-size: 24px; }
+            .main-desc { font-size: 17px; }
+            .question-text { font-size: 22px; }
+            .type-badge { font-size: 36px; }
+            .type-name { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="content">
+            <div id="homeView" class="home-section">
+                <h1 class="main-logo">NOTI</h1>
+                <p class="main-slogan">调性人格鉴定系统</p>
+                <p class="main-desc">
+                    测出你的NOTI，才算见过自己<br>
+                    你活了二十年，可能连自己身上的味道都不知道
+                </p>
+                <button id="startBtn">开始测试</button>
+            </div>
+
+            <div id="testView" style="display:none;" class="test-section">
+                <div class="prog-bar">
+                    <div class="prog-fill" id="progBar"></div>
+                </div>
+                <div class="question-meta" id="qMeta"></div>
+                <h2 class="question-text" id="qText"></h2>
+                <div id="choices"></div>
+            </div>
+
+            <div id="resultView" style="display:none;" class="result-section">
+                <div class="avatar-box" id="avatarBox"></div>
+                <div class="type-badge" id="typeBadge"></div>
+                <h2 class="type-name" id="typeName"></h2>
+                <p class="type-desc" id="typeDesc"></p>
+                <div class="info-box">
+                    <div class="info-card">
+                        <h3>定义</h3>
+                        <p id="infoDef"></p>
+                    </div>
+                    <div class="info-card">
+                        <h3>气味侧写</h3>
+                        <p id="infoScent"></p>
+                    </div>
+                    <div class="info-card">
+                        <h3>性格画像</h3>
+                        <p id="infoPer"></p>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="retryBtn">重新测试</button>
+                    <button id="shareBtn" class="secondary">分享结果</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var DATA = {
+            questions: [
+                {text: "每年温度最适宜的季节，你最偏爱哪种材质的床上用品？", opts: [{label: "A. 亚麻", val: "A"},{label: "B. 真丝", val: "B"},{label: "C. 纯棉", val: "C"}]},
+                {text: "每天洗完澡后，你更倾向于如何做？", opts: [{label: "A. 留在水汽氤氲的浴室耐心护肤", val: "A"},{label: "B. 立刻走出浴室，同时打开除湿机", val: "B"}]},
+                {text: "早晨闹钟响了，你关掉闹钟后的第一个动作通常是？", opts: [{label: "A. 立刻坐起来，拉开窗帘，让光进来，顺便把被子叠得整整齐齐", val: "A"},{label: "B. 先在床上赖一会儿，刷刷手机，或者发会儿呆，等彻底醒了再慢悠悠下床", val: "B"}]},
+                {text: "晚上回到家，脱掉外套闻一下袖口，发现洗衣液的味道还没散，你的反应是？", opts: [{label: "A. 挺好，说明留香久，这衣服还能再穿一天，不用急着洗", val: "A"},{label: "B. 闻着淡淡的很舒服，像自己的体香，如果没味了我反而会觉得少了点安全感", val: "B"},{label: "C. 如果味道太明显了，会觉得有点熏人，甚至会去喷点消味喷雾，或者赶紧把衣服挂通风", val: "C"},{label: "D. 正好，明天出门不用喷香水了，这股冷冷的皂感很提神", val: "D"}]}
+            ],
+            types: {
+                MIST: {code: "MIST", name: "薄雾", sub: "湿润的清醒", style: "style-mist", def: "你是"隐形的保护色"。你的清新不是用来攻击别人的，而是用来保护自己情绪的。你像一团迟迟不肯散去的晨雾，把喧嚣挡在外面，给自己留出呼吸的空间。你追求的是"润"，那种皮肤喝饱水后的舒适感。", scent: "白茶、青竹、湿苔。带有植物的汁水和微微的甘涩。", per: "内敛的观察者。安静、柔和、有一点疏离。"},
+                BREEZE: {code: "BREEZE", name: "清风", sub: "干燥的爽快", style: "style-breeze", def: "你是"行走的换气扇"。你的清新是用来扫除沉闷的。你像一阵毫无预兆掠过的风，吹走了房间里的浊气，也吹乱了别人的发梢，但从不回头。你追求的是"透"，那种毛孔张开呼吸到冷空气的畅快感。", scent: "薄荷、鼠尾草、干草。带有草本的辛辣和矿物的凛冽。", per: "利落的行动派。洒脱、飒爽、不留痕迹。"},
+                FROST: {code: "FROST", name: "霜降", sub: "理性的冷冽", style: "style-frost", def: "你是"冷感的秩序官"。你的冷冽不是拒人千里，而是为了剔除冗余。你像一场突如其来的霜降，让杂乱的思绪瞬间凝固、清晰。你追求的是"净"，那种剔除所有不必要杂质后的高效状态。", scent: "柏树、冷杉、岩兰草。像冬日清晨结冰的湖面，坚硬而清澈。", per: "冷静的决策派。逻辑严密、目标导向、厌恶拖泥带水。"},
+                MUSE: {code: "MUSE", name: "缪斯", sub: "感性的冷冽", style: "style-muse", def: "你是"冷感的艺术家"。你的冷冽不是空洞的冰冷，而是充满了致命的吸引力。你像美术馆里那尊不说话的大理石雕像，越是难以捉摸，越是让人想靠近。你追求的是"魅"，那种在冷色调里绽放的独特张力。", scent: "橙花、墨汁、冷香根草。像旧书页里的干花，带着岁月的冷香。", per: "神秘的灵感派。特立独行、审美挑剔、自带疏离感。"},
+                DUSK: {code: "DUSK", name: "黄昏", sub: "动态的温润", style: "style-dusk", def: "你是"渐变的暖光"。你的温润不是一成不变的慵懒，而是一种"收束感"。你像日落时分天边那抹慢慢暗下去的余晖，喧嚣止息，万物归巢。你追求的是"敛"，那种从明亮热闹逐渐过渡到幽暗静谧的踏实感。", scent: "檀木、琥珀、燕麦奶。像冬日早晨厨房里飘出的热气，温暖而踏实。", per: "积极的重启派。乐观、坚韧、善于自我修复。"},
+                AURA: {code: "AURA", name: "光环", sub: "静态的温润", style: "style-aura", def: "你是"恒定的磁场"。你的温润不是短暂的温暖，而是长久的陪伴。你像一件穿了十年的旧羊绒衫，或者深夜卧室里那盏不灭的夜灯。你追求的是"守"，那种无需言语的安全感。", scent: "香草、零陵香豆、麝香。像婴儿熟睡时的呼吸，柔软而安心。", per: "包容的守护派。细腻、顾家、情绪稳定。"}
+            }
+        };
+
+        var state = {current: 0, answers: []};
+
+        function init() {
+            document.getElementById('startBtn').addEventListener('click', goTest);
+            document.getElementById('retryBtn').addEventListener('click', goHome);
+            document.getElementById('shareBtn').addEventListener('click', doShare);
+        }
+
+        function goTest() {
+            state.current = 0;
+            state.answers = [];
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('testView').style.display = 'block';
+            renderQ();
+        }
+
+        function renderQ() {
+            var q = DATA.questions[state.current];
+            var prog = ((state.current + 1) / DATA.questions.length) * 100;
+
+            document.getElementById('progBar').style.width = prog + '%';
+            document.getElementById('qMeta').textContent = '问题 ' + (state.current + 1) + ' / ' + DATA.questions.length;
+            document.getElementById('qText').textContent = q.text;
+
+            var html = '';
+            for (var i = 0; i < q.opts.length; i++) {
+                html += '<div class="choice" data-val="' + q.opts[i].val + '">' + q.opts[i].label + '</div>';
+            }
+            document.getElementById('choices').innerHTML = html;
+
+            var choiceEls = document.querySelectorAll('.choice');
+            for (var j = 0; j < choiceEls.length; j++) {
+                choiceEls[j].addEventListener('click', pickChoice);
+            }
+        }
+
+        function pickChoice(e) {
+            var val = e.target.getAttribute('data-val');
+            state.answers[state.current] = val;
+            e.target.classList.add('picked');
+
+            setTimeout(function() {
+                if (state.current < DATA.questions.length - 1) {
+                    state.current++;
+                    renderQ();
+                } else {
+                    goResult();
+                }
+            }, 400);
+        }
+
+        function calc() {
+            var a = state.answers;
+            if (a[3] === 'C') return 'FROST';
+            if (a[3] === 'D') return 'MUSE';
+
+            var grp = a[0] === 'A' ? 'fresh' : a[0] === 'B' ? 'cool' : 'warm';
+
+            if (grp === 'fresh') {
+                if (a[1] === 'A' || a[3] === 'B') return 'MIST';
+                if (a[1] === 'B' || a[3] === 'A') return 'BREEZE';
+                return a[2] === 'A' ? 'BREEZE' : 'MIST';
+            } else if (grp === 'cool') {
+                if (a[1] === 'B' || a[2] === 'A') return 'FROST';
+                return 'MUSE';
+            } else {
+                if (a[3] === 'A') return 'DUSK';
+                if (a[3] === 'B') return 'AURA';
+                return a[2] === 'A' ? 'DUSK' : 'AURA';
+            }
+        }
+
+        function goResult() {
+            var key = calc();
+            var t = DATA.types[key];
+
+            document.getElementById('testView').style.display = 'none';
+            document.getElementById('resultView').style.display = 'block';
+
+            var avatarHTML = '<div class="avatar ' + t.style + '"><div class="hair"></div><div class="head"><div class="face"><div class="eyes"><div class="eye"></div><div class="eye"></div></div><div class="mouth"></div></div></div><div class="body"></div></div>';
+
+            document.getElementById('avatarBox').innerHTML = avatarHTML;
+            document.getElementById('typeBadge').textContent = t.code;
+            document.getElementById('typeName').textContent = t.name;
+            document.getElementById('typeDesc').textContent = t.sub;
+            document.getElementById('infoDef').textContent = t.def;
+            document.getElementById('infoScent').textContent = t.scent;
+            document.getElementById('infoPer').textContent = t.per;
+        }
+
+        function goHome() {
+            document.getElementById('resultView').style.display = 'none';
+            document.getElementById('homeView').style.display = 'block';
+        }
+
+        function doShare() {
+            var key = calc();
+            var t = DATA.types[key];
+            var msg = '我完成了NOTI调性人格测试，我是 ' + t.code + ' - ' + t.name + '（' + t.sub + '）！测出你的NOTI，才算见过自己。';
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(msg).then(function() {
+                    alert('结果已复制到剪贴板！');
+                }).catch(function() {
+                    alert(msg);
+                });
+            } else {
+                alert(msg);
+            }
+        }
+
+        init();
+        console.log('NOTI系统已启动');
+    </script>
+</body>
+</html>
